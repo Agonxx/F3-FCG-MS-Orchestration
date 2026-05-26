@@ -1,0 +1,12 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: catalogapi-config
+  namespace: fiapcloudgames
+data:
+  jwt-expiracao-horas: "2"
+  rabbitmq-host: "rabbitmq"
+  rabbitmq-vhost: "/"
+  mongodb-connection-string: "mongodb://mongo:27017"
+  mongodb-database-name: "FiapCloudGames"
+  redis-connection-string: "redis:6379"

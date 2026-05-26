@@ -1,0 +1,79 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: paymentsapi
+  namespace: fiapcloudgames
+  labels:
+    app: paymentsapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: paymentsapi
+  template:
+    metadata:
+      labels:
+        app: paymentsapi
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: paymentsapi
+          image: paymentsapi:v2
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            - name: ConnectionStrings__PaymentsDB
+              valueFrom:
+                secretKeyRef:
+                  name: paymentsapi-secret
+                  key: connection-string
+            - name: RabbitMQ__Host
+              valueFrom:
+                configMapKeyRef:
+                  name: paymentsapi-config
+                  key: rabbitmq-host
+            - name: RabbitMQ__VHost
+              valueFrom:
+                configMapKeyRef:
+                  name: paymentsapi-config
+                  key: rabbitmq-vhost
+            - name: RabbitMQ__Username
+              valueFrom:
+                secretKeyRef:
+                  name: paymentsapi-secret
+                  key: rabbitmq-username
+            - name: RabbitMQ__Password
+              valueFrom:
+                secretKeyRef:
+                  name: paymentsapi-secret
+                  key: rabbitmq-password
+            - name: AWS__Region
+              value: "us-east-1"
+            - name: AWS__SqsPaymentProcessedQueueUrl
+              valueFrom:
+                configMapKeyRef:
+                  name: paymentsapi-config
+                  key: sqs-payment-processed-url
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: aws-credentials
+                  key: access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aws-credentials
+                  key: secret-access-key
+            - name: AWS_SESSION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aws-credentials
+                  key: session-token

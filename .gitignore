@@ -1,0 +1,8 @@
+﻿bin/
+obj/
+*.user
+.vs/
+
+# Claude
+.claude/
+CLAUDE.md

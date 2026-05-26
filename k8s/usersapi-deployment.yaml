@@ -1,0 +1,89 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: usersapi
+  namespace: fiapcloudgames
+  labels:
+    app: usersapi
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: usersapi
+  template:
+    metadata:
+      labels:
+        app: usersapi
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8080"
+        prometheus.io/path: "/metrics"
+    spec:
+      containers:
+        - name: usersapi
+          image: usersapi:v3
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8080
+          env:
+            - name: ASPNETCORE_ENVIRONMENT
+              value: "Production"
+            - name: AWS_DEFAULT_REGION
+              value: "us-east-1"
+            - name: ConnectionStrings__UsersDB
+              valueFrom:
+                secretKeyRef:
+                  name: usersapi-secret
+                  key: connection-string
+            - name: JwtSettings__SecretKey
+              valueFrom:
+                secretKeyRef:
+                  name: usersapi-secret
+                  key: jwt-secret-key
+            - name: JwtSettings__ExpiracaoHoras
+              valueFrom:
+                configMapKeyRef:
+                  name: usersapi-config
+                  key: jwt-expiracao-horas
+            - name: RabbitMQ__Host
+              valueFrom:
+                configMapKeyRef:
+                  name: usersapi-config
+                  key: rabbitmq-host
+            - name: RabbitMQ__VHost
+              valueFrom:
+                configMapKeyRef:
+                  name: usersapi-config
+                  key: rabbitmq-vhost
+            - name: RabbitMQ__Username
+              valueFrom:
+                secretKeyRef:
+                  name: usersapi-secret
+                  key: rabbitmq-username
+            - name: RabbitMQ__Password
+              valueFrom:
+                secretKeyRef:
+                  name: usersapi-secret
+                  key: rabbitmq-password
+            - name: AWS__Region
+              value: "us-east-1"
+            - name: AWS__SqsUserCreatedQueueUrl
+              valueFrom:
+                configMapKeyRef:
+                  name: usersapi-config
+                  key: sqs-user-created-url
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: aws-credentials
+                  key: access-key-id
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: aws-credentials
+                  key: secret-access-key
+            - name: AWS_SESSION_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: aws-credentials
+                  key: session-token

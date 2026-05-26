@@ -1,0 +1,67 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: kong-config
+  namespace: fiapcloudgames
+data:
+  kong.yml: |
+    _format_version: "3.0"
+    _transform: true
+
+    # ─── Consumidor autorizado a usar a API ─────────────────────────────────────
+    consumers:
+      - username: fcg-consumer
+        jwt_secrets:
+          - key: fcg-app
+            algorithm: HS256
+            secret: S3cr3tK3y!@#_JWT_FCG_2024$%^1234
+
+    # ─── Serviços internos (Kong → microsserviços) ───────────────────────────────
+    services:
+
+      # UsersAPI
+      - name: usersapi
+        url: http://usersapi:8080
+        routes:
+          # Rota pública — login sem JWT
+          - name: usersapi-auth
+            paths:
+              - /api/usuario/auth
+            methods:
+              - POST
+            strip_path: false
+
+          # Rotas protegidas — exigem JWT válido
+          - name: usersapi-protected
+            paths:
+              - /api/usuario
+            strip_path: false
+            plugins:
+              - name: jwt
+
+      # CatalogAPI
+      - name: catalogapi
+        url: http://catalogapi:8080
+        routes:
+          # Todas as rotas do catálogo exigem JWT
+          - name: catalogapi-jogo
+            paths:
+              - /api/jogo
+            strip_path: false
+            plugins:
+              - name: jwt
+
+          - name: catalogapi-biblioteca
+            paths:
+              - /api/biblioteca
+            strip_path: false
+            plugins:
+              - name: jwt
+
+          - name: catalogapi-avaliacoes
+            paths:
+              - /api/jogos
+              - /api/avaliacoes
+            strip_path: false
+            plugins:
+              - name: jwt
